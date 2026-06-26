@@ -10,7 +10,7 @@ jq = "latest"
 yq = "latest"
 
 [oci]
-from = "mcr.microsoft.com/devcontainers/base:ubuntu"
+from = "ghcr.io/fabian1heinrich/devcontainers/base:0.1.0"
 workdir = "/workspace"
 entrypoint = ["bash", "-l"]
 cmd = []

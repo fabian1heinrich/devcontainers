@@ -12,7 +12,7 @@ tool images built from `mise.toml` with `mise oci`.
 
 Project images live under `images/<name>/mise.toml` and are built with
 `mise oci`, which creates one OCI layer per installed tool. CI builds them on
-top of the published `base` image by default.
+top of the `[oci].from` image declared in `mise.toml`.
 
 ## CI Publishing
 
@@ -30,16 +30,17 @@ Workflows:
 Published tags:
 
 - `ghcr.io/<owner>/<repo>/<image>:<version>`
-- `ghcr.io/<owner>/<repo>/<image>:latest`
 
-Project image releases default to `ghcr.io/<owner>/<repo>/base:latest`. Set the
-repository variable `DEVCONTAINER_BASE_IMAGE` to pin a full base image
-reference, or `DEVCONTAINER_BASE_IMAGE_TAG` to pin a different tag of the
-published `base` image.
+Project image parent images are declared in each image's `mise.toml` under
+`[oci].from`.
 
-`mise oci` currently pulls base images anonymously. Because project image
-releases default to `ghcr.io/<owner>/<repo>/base`, that package must be public
-unless `DEVCONTAINER_BASE_IMAGE` points at another anonymously readable image.
+Project images commit their generated `mise.lock` files. CI installs the locked
+tools and builds the OCI image with `--locked`, so tool versions do not drift
+at release time.
+
+`mise oci` currently pulls parent images anonymously. Any parent image declared
+in `mise.toml` must therefore be anonymously readable by the GitHub Actions
+runner.
 
 ## Releasing
 
@@ -50,3 +51,9 @@ git push origin base/v0.1.0
 git tag mise-k8s/v0.1.0
 git push origin mise-k8s/v0.1.0
 ```
+
+## Updating Tool Locks
+
+Run the `Refresh mise locks` workflow manually. It refreshes every
+`images/<name>/mise.lock` file for `linux-x64` and opens a pull request if any
+tool versions or checksums changed.

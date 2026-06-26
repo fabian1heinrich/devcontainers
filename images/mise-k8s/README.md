@@ -4,7 +4,8 @@ Kubernetes development image built with `mise oci`.
 
 ## Configuration
 
-- Parent image: `mcr.microsoft.com/devcontainers/base:ubuntu`
+- Parent image: declared in `mise.toml` under `[oci].from`
+- Lockfile: `mise.lock`
 - Runtime user: `vscode`
 - Tools:
   - `kubectl`
