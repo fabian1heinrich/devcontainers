@@ -1,0 +1,24 @@
+[tools]
+kubectl = "latest"
+helm = "latest"
+kustomize = "latest"
+kind = "latest"
+k9s = "latest"
+kubectx = "latest"
+stern = "latest"
+jq = "latest"
+yq = "latest"
+
+[oci]
+from = "mcr.microsoft.com/devcontainers/base:ubuntu"
+workdir = "/workspace"
+entrypoint = ["bash", "-l"]
+cmd = []
+user = "vscode"
+user_id = 1000
+group_id = 1000
+mount_point = "/mise"
+
+[oci.labels]
+"org.opencontainers.image.source" = "https://github.com/fabian1heinrich/devcontainers"
+"org.opencontainers.image.description" = "Kubernetes development tools installed with mise oci"

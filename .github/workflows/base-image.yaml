@@ -1,0 +1,49 @@
+name: Build and Publish Base Image
+
+on:
+  push:
+    tags:
+      - "base/v*.*.*"
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  publish:
+    name: Publish base image / ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Select image
+        id: select
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          version="${GITHUB_REF_NAME#base/v}"
+          image_name="${REGISTRY}/${GITHUB_REPOSITORY}/base"
+          image_name="${image_name,,}"
+
+          echo "image_name=${image_name}" >> "$GITHUB_OUTPUT"
+          echo "tags=${version},latest" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish base image
+        uses: devcontainers/ci@v0.3
+        with:
+          subFolder: images/base
+          imageName: ${{ steps.select.outputs.image_name }}
+          imageTag: ${{ steps.select.outputs.tags }}
+          cacheFrom: ${{ steps.select.outputs.image_name }}
+          push: always
